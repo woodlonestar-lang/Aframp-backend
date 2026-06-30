@@ -1172,10 +1172,10 @@ async fn main() -> anyhow::Result<()> {
 
         let pair = std::env::var("ORACLE_PAIR").unwrap_or_else(|_| "XLM/USD".to_string());
 
-        let adapters: Vec<Box<dyn oracle::adapters::PriceAdapter>> = vec![
-            Box::new(BinanceAdapter::new()),
-            Box::new(CoinbaseAdapter::new()),
-            Box::new(BandProtocolAdapter::new()),
+        let adapters: Vec<Box<dyn oracle::adapters::PriceAdapter + Send + Sync>> = vec![
+            Box::new(BinanceAdapter::new()) as Box<dyn oracle::adapters::PriceAdapter + Send + Sync>,
+            Box::new(CoinbaseAdapter::new()) as Box<dyn oracle::adapters::PriceAdapter + Send + Sync>,
+            Box::new(BandProtocolAdapter::new()) as Box<dyn oracle::adapters::PriceAdapter + Send + Sync>,
         ];
 
         let svc = std::sync::Arc::new(OracleService::new(adapters, pair.clone(), db_pool.clone()));

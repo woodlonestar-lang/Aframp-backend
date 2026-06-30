@@ -26,7 +26,7 @@ pub struct OracleService {
 }
 
 struct Inner {
-    adapters: Vec<Box<dyn PriceAdapter>>,
+    adapters: Vec<Box<dyn PriceAdapter + Send + Sync>>,
     aggregator: Aggregator,
     pair: String,
     state: RwLock<OracleState>,
@@ -37,7 +37,7 @@ struct Inner {
 
 impl OracleService {
     pub fn new(
-        adapters: Vec<Box<dyn PriceAdapter>>,
+        adapters: Vec<Box<dyn PriceAdapter + Send + Sync>>,
         pair: impl Into<String>,
         pool: Option<PgPool>,
     ) -> Self {
